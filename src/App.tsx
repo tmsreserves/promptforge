@@ -45,6 +45,7 @@ import { SmeBotsStudio } from './components/SmeBotsStudio';
 import { LiveForgePanel } from './components/LiveForgePanel';
 import { VaultDrawer } from './components/VaultDrawer';
 import { QuickJumpModal } from './components/QuickJumpModal';
+import { FeedbackModal } from './components/FeedbackModal';
 
 const STUDIO_TABS: {
   id: StudioId;
@@ -88,10 +89,11 @@ export function App() {
   const [tplState, setTplState] = useState<TemplatesState>(DEFAULT_TEMPLATES_STATE);
   const [smeState, setSmeState] = useState<SmeState>(DEFAULT_SME_STATE);
 
-  // Vault & Quick Jump
+  // Vault, Quick Jump & Feedback
   const [vaultItems, setVaultItems] = useState<VaultItem[]>(() => vaultStore.loadItems());
   const [vaultOpen, setVaultOpen] = useState(false);
   const [quickJumpOpen, setQuickJumpOpen] = useState(false);
+  const [feedbackOpen, setFeedbackOpen] = useState(false);
 
   // Persist lightweight prefs
   useEffect(() => {
@@ -110,6 +112,7 @@ export function App() {
       } else if (e.key === 'Escape') {
         setQuickJumpOpen(false);
         setVaultOpen(false);
+        setFeedbackOpen(false);
       }
     };
     window.addEventListener('keydown', onKeyDown);
@@ -298,6 +301,7 @@ export function App() {
         vaultCount={vaultItems.length}
         onOpenVault={() => setVaultOpen(true)}
         onOpenQuickJump={() => setQuickJumpOpen(true)}
+        onOpenFeedback={() => setFeedbackOpen(true)}
       />
 
       {viewMode === 'guided' ? (
@@ -471,6 +475,12 @@ export function App() {
             setViewMode('workbench');
           }
         }}
+      />
+      <FeedbackModal
+        open={feedbackOpen}
+        viewMode={viewMode}
+        activeStudio={activeStudio}
+        onClose={() => setFeedbackOpen(false)}
       />
     </div>
   );

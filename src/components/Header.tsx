@@ -5,6 +5,7 @@ import {
   Compass,
   Hammer,
   LayoutGrid,
+  MessageSquarePlus,
   Search,
 } from 'lucide-react';
 import type { AppViewMode } from '../types/promptforge';
@@ -17,6 +18,7 @@ interface HeaderProps {
   vaultCount: number;
   onOpenVault: () => void;
   onOpenQuickJump: () => void;
+  onOpenFeedback: () => void;
 }
 
 export const Header: React.FC<HeaderProps> = ({
@@ -27,6 +29,7 @@ export const Header: React.FC<HeaderProps> = ({
   vaultCount,
   onOpenVault,
   onOpenQuickJump,
+  onOpenFeedback,
 }) => {
   return (
     <header className="pf-header">
@@ -99,6 +102,17 @@ export const Header: React.FC<HeaderProps> = ({
             <Archive size={14} />
             <span>Vault</span>
             <span className="pf-count-badge">{vaultCount}</span>
+          </button>
+
+          <button
+            id="open-feedback-btn"
+            type="button"
+            className="pf-icon-btn"
+            onClick={onOpenFeedback}
+            title="Share beta feedback or request a template"
+          >
+            <MessageSquarePlus size={14} color="var(--accent-media)" />
+            <span>Feedback</span>
           </button>
         </div>
       </div>

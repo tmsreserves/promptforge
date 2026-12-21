@@ -1,0 +1,51 @@
+{
+  "entities": {
+    "FeedbackSubmission": {
+      "title": "Feedback Submission",
+      "description": "User feedback submitted through the in-app PromptForge feedback modal and persisted server-side.",
+      "type": "object",
+      "properties": {
+        "category": {
+          "type": "string",
+          "description": "Feedback category: love, suggestion, bug, or missing_template",
+          "pattern": "^(love|suggestion|bug|missing_template)$"
+        },
+        "rating": {
+          "type": "integer",
+          "description": "Overall helpfulness rating from 1 to 5"
+        },
+        "message": {
+          "type": "string",
+          "description": "User feedback details",
+          "maxLength": 2000
+        },
+        "studio": {
+          "type": "string",
+          "description": "Studio or screen where the user opened feedback",
+          "pattern": "^(guided|media|ui|engineering|templates|sme)$"
+        },
+        "contactEmail": {
+          "type": "string",
+          "description": "Optional reply email provided voluntarily by the tester",
+          "maxLength": 160
+        },
+        "userAgent": {
+          "type": "string",
+          "description": "Truncated browser user-agent string for debugging",
+          "maxLength": 240
+        },
+        "createdAt": {
+          "type": "string",
+          "description": "Server timestamp when the feedback was saved"
+        }
+      },
+      "required": ["category", "rating", "message", "studio", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/feedback/{feedbackId}": {
+      "schema": "FeedbackSubmission",
+      "description": "Server-owned collection of PromptForge beta tester feedback written via POST /api/feedback."
+    }
+  }
+}

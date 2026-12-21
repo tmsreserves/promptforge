@@ -1,0 +1,33 @@
+rules_version = '2';
+
+// Assumed Data Model:
+//   Collection: feedback (Document ID: auto-generated)
+//   Fields:
+//     - category: string (required, one of: 'love', 'suggestion', 'bug', 'missing_template')
+//     - rating: int (required, 1..5)
+//     - message: string (required, 5..2000 chars)
+//     - studio: string (required, one of: 'guided', 'media', 'ui', 'engineering', 'templates', 'sme')
+//     - contactEmail: string or null (optional, <= 160 chars)
+//     - userAgent: string (optional, <= 240 chars)
+//     - createdAt: timestamp (required, server-generated via FieldValue.serverTimestamp())
+//
+// Access Matrix:
+//   Collection: feedback (server-owned collection written exclusively by server.js via firebase-admin/firestore)
+//     - get, list: denied to all direct client SDK callers (admin/owner reviews via Firebase/GCP Console)
+//     - create, update, delete: denied to all direct client SDK callers (validated & rate-limited server-side via POST /api/feedback)
+//   All other paths: denied by default.
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    match /feedback/{feedbackId} {
+      // Server-owned collection: all reads and writes are performed exclusively
+      // by trusted backend code (server.js using firebase-admin/firestore) or
+      // inspected directly by the project owner in the Cloud/Firebase Console.
+      allow read, write: if false;
+    }
+
+    match /{document=**} {
+      allow read, write: if false;
+    }
+  }
+}

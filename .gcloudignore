@@ -1,0 +1,9 @@
+.git/
+.gitignore
+.env
+.env.*
+dist-single/
+.cache/
+node_modules/.cache/
+*.log
+.DS_Store

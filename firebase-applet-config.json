@@ -1,0 +1,11 @@
+{
+  "apiKey": "AIzaSyBsjP2MVqLvsttorMKR4HA5iX9r-AM_3DY",
+  "appId": "1:1087918092048:web:5a5e978f15e269f0513f95",
+  "authDomain": "leafy-informatics-k3x0l.firebaseapp.com",
+  "messagingSenderId": "1087918092048",
+  "projectId": "leafy-informatics-k3x0l",
+  "projectNumber": "1087918092048",
+  "storageBucket": "leafy-informatics-k3x0l.firebasestorage.app",
+  "version": "2",
+  "firestoreDatabaseId": "promptforge-db"
+}
