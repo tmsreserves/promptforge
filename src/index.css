@@ -125,6 +125,14 @@ button {
   align-items: center;
   justify-content: space-between;
   gap: 16px;
+  overflow-x: auto;
+  overflow-y: hidden;
+  -webkit-overflow-scrolling: touch;
+  scrollbar-width: none;
+}
+
+.pf-header-inner::-webkit-scrollbar {
+  display: none;
 }
 
 .pf-brand {
@@ -135,6 +143,7 @@ button {
   border: none;
   padding: 0;
   text-align: left;
+  flex-shrink: 0;
 }
 
 .pf-brand-mark {
@@ -157,6 +166,7 @@ button {
   font-size: 16px;
   letter-spacing: -0.025em;
   color: var(--text-primary);
+  white-space: nowrap;
 }
 
 .pf-brand-tag {
@@ -164,6 +174,7 @@ button {
   color: var(--text-muted);
   font-weight: 500;
   display: none;
+  white-space: nowrap;
 }
 
 @media (min-width: 1100px) {
@@ -182,6 +193,7 @@ button {
   border-radius: 9px;
   padding: 3px;
   gap: 2px;
+  flex-shrink: 0;
 }
 
 .pf-seg-btn {
@@ -197,6 +209,7 @@ button {
   font-weight: 500;
   transition: all 150ms var(--ease-tactile);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pf-seg-btn:hover {
@@ -213,6 +226,7 @@ button {
   display: flex;
   align-items: center;
   gap: 8px;
+  flex-shrink: 0;
 }
 
 .pf-icon-btn {
@@ -229,6 +243,7 @@ button {
   font-weight: 500;
   transition: all 150ms var(--ease-tactile);
   white-space: nowrap;
+  flex-shrink: 0;
 }
 
 .pf-icon-btn:hover {
@@ -265,6 +280,52 @@ button {
   display: inline-flex;
   align-items: center;
   justify-content: center;
+}
+
+@media (max-width: 960px) {
+  .pf-header::after {
+    content: '';
+    position: absolute;
+    top: 0;
+    right: 0;
+    bottom: 0;
+    width: 28px;
+    pointer-events: none;
+    background: linear-gradient(to right, transparent, rgba(10, 11, 14, 0.92));
+  }
+
+  .pf-header-inner {
+    justify-content: flex-start;
+    padding: 0 28px 0 14px;
+    gap: 10px;
+  }
+}
+
+@media (max-width: 640px) {
+  .pf-header-inner {
+    height: 54px;
+    gap: 8px;
+  }
+
+  .pf-brand-name {
+    font-size: 15px;
+  }
+
+  .pf-seg-btn {
+    padding: 5px 10px;
+    font-size: 12px;
+  }
+
+  .pf-icon-btn {
+    height: 32px;
+    padding: 0 9px;
+    font-size: 12px;
+    gap: 5px;
+  }
+
+  .pf-kbd {
+    display: none;
+  }
 }
 
 /* ---------- STUDIO TAB BAR ---------- */
