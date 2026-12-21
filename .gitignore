@@ -12,6 +12,7 @@ dist
 dist-single
 dist-ssr
 *.local
+firebase-applet-config.json
 
 # Editor directories and files
 .vscode/*

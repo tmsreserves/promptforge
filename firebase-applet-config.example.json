@@ -1,0 +1,4 @@
+{
+  "projectId": "your-gcp-project-id",
+  "firestoreDatabaseId": "promptforge-db"
+}
