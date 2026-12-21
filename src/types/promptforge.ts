@@ -34,12 +34,18 @@ export interface MediaState {
   setting: string;
   aspectRatio: string;
   style: string;
+  theme: string;
   angle: string;
+  composition: string;
   lighting: string;
+  atmosphere: string;
   lens: string;
   colorGrade: string;
+  texture: string;
   videoMotion: string;
   videoPacing: string;
+  videoIntensity: string;
+  videoDuration: string;
   videoAudio: string;
   negatives: string[];
   customNegative: string;

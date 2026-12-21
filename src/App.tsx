@@ -259,7 +259,7 @@ export function App() {
   };
 
   const handleReloadVaultItem = (item: VaultItem) => {
-    if (item.snapshot.media) setMediaState(item.snapshot.media);
+    if (item.snapshot.media) setMediaState({ ...DEFAULT_MEDIA_STATE, ...item.snapshot.media });
     if (item.snapshot.ui) setUiState(item.snapshot.ui);
     if (item.snapshot.engineering) setEngState(item.snapshot.engineering);
     if (item.snapshot.templates) setTplState(item.snapshot.templates);

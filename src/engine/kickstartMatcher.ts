@@ -40,7 +40,25 @@ export function matchRoughIdea(rawInput: string): KickstartResult {
       subject: q,
       setting: '',
     };
-    if (/cyberpunk|neon|tokyo|blade runner|futuristic|rain/.test(low)) {
+    if (/polaroid|instant film/.test(low)) {
+      patch.style = 'polaroid';
+      patch.aspectRatio = '1:1';
+    } else if (/pixel art|16[- ]?bit|8[- ]?bit|sprite/.test(low)) {
+      patch.style = 'pixel_art';
+    } else if (/comic|graphic novel|halftone/.test(low)) {
+      patch.style = 'comic_ink';
+    } else if (/sumi[- ]?e|ink wash|calligraphy/.test(low)) {
+      patch.style = 'sumie';
+      patch.texture = 'tactile_paper';
+    } else if (/cyanotype|blueprint/.test(low)) {
+      patch.style = 'cyanotype';
+    } else if (/tintype|daguerreotype|1890s|victorian photo/.test(low)) {
+      patch.style = 'daguerreotype';
+    } else if (/synthwave|80s|vhs|retro[- ]?futur/.test(low)) {
+      patch.style = 'synthwave';
+    } else if (/pixar|3d animation|stylized 3d/.test(low)) {
+      patch.style = '3d_stylized';
+    } else if (/cyberpunk|neon|tokyo|blade runner|futuristic|rain/.test(low)) {
       patch.style = 'cyberpunk';
       patch.lighting = 'neon';
       patch.colorGrade = 'teal_orange';
@@ -63,18 +81,40 @@ export function matchRoughIdea(rawInput: string): KickstartResult {
       patch.colorGrade = 'warm';
     }
 
+    // World Themes
+    if (/solarpunk|eco[- ]?futur/.test(low)) patch.theme = 'solarpunk';
+    else if (/dark fantasy|gothic|medieval|castle|citadel|elden/.test(low)) patch.theme = 'dark_fantasy';
+    else if (/70s|1970s|americana/.test(low)) patch.theme = 'retro_70s';
+    else if (/japandi|nordic|scandi|wabi/.test(low)) patch.theme = 'japandi';
+    else if (/art deco|gatsby|1920s/.test(low)) patch.theme = 'art_deco';
+    else if (/dune|brutalist/.test(low)) patch.theme = 'brutalist_scifi';
+    else if (/cottagecore|storybook|cozy/.test(low)) patch.theme = 'cottagecore';
+    else if (/y2k|liquid chrome|chrome/.test(low)) patch.theme = 'y2k_chrome';
+
+    // Lighting & Atmosphere
     if (/noir|black and white|b&w|monochrome|shadow/.test(low)) {
       patch.lighting = 'noir';
       patch.colorGrade = 'mono';
+    } else if (/candle|firelight|hearth/.test(low)) {
+      patch.lighting = 'candlelight';
+    } else if (/silhouette|backlit/.test(low)) {
+      patch.lighting = 'silhouette';
     } else if (/sunset|golden|warm/.test(low)) {
       patch.lighting = 'golden';
     } else if (/product|studio|clean/.test(low)) {
       patch.lighting = 'studio';
     }
 
+    if (/fog|mist/.test(low)) patch.atmosphere = 'morning_fog';
+    else if (/rain|storm|wet/.test(low)) patch.atmosphere = 'cinematic_rain';
+    else if (/snow|winter/.test(low)) patch.atmosphere = 'snowfall';
+    else if (/desert|dust/.test(low)) patch.atmosphere = 'desert_haze';
+
     if (/drone|aerial|top[- ]?down|bird/.test(low)) {
       patch.angle = 'aerial';
       if (isVideo) patch.videoMotion = 'fpv';
+    } else if (/isometric/.test(low)) {
+      patch.angle = 'isometric';
     } else if (/macro|close[- ]?up|tiny|droplet/.test(low)) {
       patch.angle = 'macro';
     } else if (/vertical|reel|tiktok|phone/.test(low)) {
@@ -85,12 +125,16 @@ export function matchRoughIdea(rawInput: string): KickstartResult {
 
     if (isVideo) {
       if (/slow[- ]?mo|slow motion|120fps/.test(low)) patch.videoPacing = 'slowmo';
+      else if (/bullet[- ]?time|freeze/.test(low)) patch.videoPacing = 'bullet_time';
       else if (/time[- ]?lapse|hyperlapse/.test(low)) patch.videoPacing = 'hyperlapse';
-      else if (/loop|seamless|ambient/.test(low)) patch.videoPacing = 'loop';
+      else if (/loop|seamless|ambient|lo[- ]?fi/.test(low)) patch.videoPacing = 'loop';
 
-      if (/orbit|circle|360/.test(low)) patch.videoMotion = 'orbit';
+      if (/dolly[- ]?zoom|vertigo/.test(low)) patch.videoMotion = 'dolly_zoom';
+      else if (/orbit|circle|360/.test(low)) patch.videoMotion = 'orbit';
       else if (/crane|reveal|rise/.test(low)) patch.videoMotion = 'crane';
       else if (/handheld|doc|documentary/.test(low)) patch.videoMotion = 'handheld';
+      else if (/track|side|follow/.test(low)) patch.videoMotion = 'tracking';
+      else if (/whip/.test(low)) patch.videoMotion = 'whip_pan';
     }
 
     return {

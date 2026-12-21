@@ -14,15 +14,21 @@ import type {
 } from '../types/promptforge';
 import {
   ASPECT_RATIOS,
+  ATMOSPHERES,
   CAMERA_ANGLES,
   COLOR_GRADES,
+  COMPOSITIONS,
   LENS_OPTIONS,
   LIGHTING_MOODS,
   NEGATIVE_CHIPS,
+  SURFACE_TEXTURES,
   VIDEO_AUDIO,
+  VIDEO_DURATIONS,
+  VIDEO_INTENSITIES,
   VIDEO_MOTIONS,
   VIDEO_PACING,
   VISUAL_STYLES,
+  VISUAL_THEMES,
 } from '../data/mediaCatalog';
 import {
   UI_AESTHETICS,
@@ -136,16 +142,23 @@ export function forgeMediaPrompt(
 ): ForgedPromptResult {
   const aspect = findById(ASPECT_RATIOS, state.aspectRatio);
   const style = findById(VISUAL_STYLES, state.style);
+  const theme = findById(VISUAL_THEMES, state.theme);
   const angle = findById(CAMERA_ANGLES, state.angle);
+  const composition = findById(COMPOSITIONS, state.composition);
   const lighting = findById(LIGHTING_MOODS, state.lighting);
+  const atmosphere = findById(ATMOSPHERES, state.atmosphere);
   const lens = findById(LENS_OPTIONS, state.lens);
   const grade = findById(COLOR_GRADES, state.colorGrade);
+  const texture = findById(SURFACE_TEXTURES, state.texture);
   const motion = findById(VIDEO_MOTIONS, state.videoMotion);
   const pacing = findById(VIDEO_PACING, state.videoPacing);
+  const intensity = findById(VIDEO_INTENSITIES, state.videoIntensity);
+  const duration = findById(VIDEO_DURATIONS, state.videoDuration);
   const audio = findById(VIDEO_AUDIO, state.videoAudio);
 
   const subjectText = state.subject.trim() || '[Describe your main subject here]';
   const settingText = state.setting.trim();
+  const hasTheme = theme.id !== 'none' && Boolean(theme.promptFragment);
 
   const negativePieces = NEGATIVE_CHIPS.filter((c) => state.negatives.includes(c.id)).map(
     (c) => c.promptText
@@ -153,13 +166,13 @@ export function forgeMediaPrompt(
   if (state.customNegative.trim()) negativePieces.push(state.customNegative.trim());
 
   const warnings: GuardrailWarning[] = [];
-  if (state.angle === 'macro' && state.lens === 'ultrawide') {
+  if (state.angle === 'macro' && (state.lens === 'ultrawide' || state.lens === 'fisheye')) {
     warnings.push({
       id: 'macro_ultrawide',
       severity: 'warn',
-      title: 'Extreme Macro + 16mm Ultra-Wide pull against each other',
+      title: `Extreme Macro + ${lens.label} pull against each other`,
       explanation:
-        'Macro wants tiny magnified detail with soft blur, while 16mm Ultra-Wide tries to show a huge room. Switching to 85mm Bokeh keeps the macro crisp.',
+        'Macro wants tiny magnified detail with soft blur, while ultra-wide/fisheye tries to stretch a huge scene. Switching to 85mm Bokeh keeps macro focus razor-crisp.',
       fixLabel: 'Switch to 85mm Bokeh',
       fixActionId: 'media:lens:bokeh',
     });
@@ -175,15 +188,40 @@ export function forgeMediaPrompt(
       fixActionId: 'media:lens:ultrawide',
     });
   }
-  if (state.style === 'vector' && (state.lens === 'anamorphic' || state.lens === 'bokeh')) {
+  if (
+    (state.style === 'vector' || state.style === 'pixel_art' || state.style === 'sumie') &&
+    (state.lens === 'anamorphic' || state.lens === 'bokeh' || state.lens === 'fisheye')
+  ) {
     warnings.push({
-      id: 'vector_lens',
+      id: 'graphic_lens',
       severity: 'tip',
-      title: 'Flat Vector Art ignores physical camera lenses',
+      title: `${style.label} ignores physical camera lens optics`,
       explanation:
-        'Camera lens flares and bokeh belong to photography/3D renders. Consider switching Style to Editorial Photo or 35mm Film if you want real optics.',
-      fixLabel: 'Switch Style to 35mm Film',
-      fixActionId: 'media:style:35mm',
+        'Optical bokeh, flares, and fisheye glass belong to photography or 3D renders. Switch Lens to 35mm Classic Street for natural framing, or switch Style to 35mm Analog Film.',
+      fixLabel: 'Switch Lens to 35mm Street',
+      fixActionId: 'media:lens:35mm_street',
+    });
+  }
+  if (state.style === 'arch' && state.lens === 'fisheye') {
+    warnings.push({
+      id: 'arch_fisheye',
+      severity: 'warn',
+      title: 'Architectural Digest wants straight verticals, while Fisheye curves every wall',
+      explanation:
+        'Architectural photography relies on crisp straight lines. Switching to 16mm Ultra-Wide keeps the grand space without warped bent walls.',
+      fixLabel: 'Use 16mm Ultra-Wide',
+      fixActionId: 'media:lens:ultrawide',
+    });
+  }
+  if (state.style === 'sumie' && state.texture === 'wet_glossy') {
+    warnings.push({
+      id: 'sumie_glossy',
+      severity: 'tip',
+      title: 'Sumi-e Ink & Wash pairs better with Fine Paper than Wet Glossy Reflections',
+      explanation:
+        'Traditional ink-wash paintings shine on matte handmade rice paper rather than wet reflective surfaces.',
+      fixLabel: 'Switch to Fine Paper Grain',
+      fixActionId: 'media:texture:tactile_paper',
     });
   }
   if (state.mode === 'video' && tool === 'midjourney') {
@@ -201,30 +239,32 @@ export function forgeMediaPrompt(
   const sections: PromptSection[] = [];
 
   if (tool === 'midjourney') {
-    const coreLine = `${subjectText}${settingText ? `, set in ${settingText}` : ''}, ${style.promptFragment}`;
+    const coreLine = `${subjectText}${settingText ? `, set in ${settingText}` : ''}, ${style.promptFragment}${
+      hasTheme ? `, ${theme.promptFragment}` : ''
+    }`;
     sections.push({
       id: 'subject_style',
-      label: 'Subject & Visual Medium',
+      label: 'Subject, Style & Visual Theme',
       category: 'intent',
       content: coreLine,
       whyItWorks:
-        'Midjourney weighs the earliest words heaviest—leading with a concrete subject + clear medium immediately locks visual identity.',
+        'Midjourney weighs the earliest words heaviest—leading with a concrete subject + clear medium + world theme immediately locks visual identity.',
     });
 
     const framingLine =
       depth === 'quick'
         ? `${angle.promptFragment}, ${lighting.promptFragment}`
-        : `${angle.promptFragment}, ${lighting.promptFragment}, ${lens.promptFragment}, ${grade.promptFragment}${
+        : `${angle.promptFragment}, ${composition.promptFragment}, ${lighting.promptFragment}, ${atmosphere.promptFragment}, ${lens.promptFragment}, ${grade.promptFragment}, ${texture.promptFragment}${
             depth === 'exhaustive' && style.exhaustiveFragment ? `, ${style.exhaustiveFragment}` : ''
           }`;
 
     sections.push({
       id: 'cinematography',
-      label: 'Framing, Optics & Lighting',
+      label: 'Framing, Atmosphere, Optics & Finish',
       category: 'visual',
       content: framingLine,
       whyItWorks:
-        'Replacing vague words like "cool" with real camera angles, lighting physics, and color science eliminates generic AI output.',
+        'Replacing vague adjectives like "cool" with concrete composition rules, weather physics, optical depth, and surface finish eliminates generic AI sheen.',
     });
 
     const flags = [aspect.mjFlag, depth === 'exhaustive' ? '--stylize 250' : '--stylize 150'];
@@ -242,34 +282,36 @@ export function forgeMediaPrompt(
   } else if (state.mode === 'video' || tool === 'veo_sora') {
     sections.push({
       id: 'scene_subject',
-      label: 'Scene & Subject Action',
+      label: 'Scene, Subject & World Theme',
       category: 'intent',
-      content: `SCENE: ${subjectText}.${settingText ? ` Environment: ${settingText}.` : ''} Format: ${aspect.promptFragment}.`,
+      content: `SCENE: ${subjectText}.${settingText ? ` Environment: ${settingText}.` : ''}${
+        hasTheme ? ` World Aesthetic: ${theme.promptFragment}.` : ''
+      } Format: ${aspect.promptFragment}.`,
       whyItWorks:
-        'Video models need clear physical subjects and grounded environments first so objects stay consistent across every frame.',
+        'Video models need clear physical subjects, grounded environments, and coherent world design first so objects stay stable across every frame.',
     });
 
     sections.push({
       id: 'camera_choreography',
-      label: 'Camera Movement & Pacing',
+      label: 'Camera Movement, Composition & Pacing',
       category: 'structure',
-      content: `CAMERA & MOTION: ${angle.promptFragment}; ${motion.promptFragment}; ${pacing.promptFragment}.`,
+      content: `CAMERA & MOTION: ${angle.promptFragment}; ${composition.promptFragment}; ${motion.promptFragment}; ${pacing.promptFragment}; ${intensity.promptFragment}; ${duration.promptFragment}.`,
       whyItWorks:
-        'Separating camera movement from subject action prevents awkward warping and creates believable cinema physics.',
+        'Explicitly separating camera choreography, motion energy, and shot duration prevents erratic AI drift and creates believable cinema physics.',
     });
 
     sections.push({
       id: 'look_lighting',
-      label: 'Visual Style, Optics & Color Grade',
+      label: 'Visual Style, Atmosphere, Optics & Finish',
       category: 'visual',
       content:
         depth === 'quick'
-          ? `LOOK: ${style.promptFragment}, ${lighting.promptFragment}.`
+          ? `LOOK: ${style.promptFragment}, ${lighting.promptFragment}, ${atmosphere.promptFragment}.`
           : `LOOK & OPTICS: ${style.promptFragment}${
               depth === 'exhaustive' && style.exhaustiveFragment ? `, ${style.exhaustiveFragment}` : ''
-            }. Lighting: ${lighting.promptFragment}. Optics: ${lens.promptFragment}. Color: ${grade.promptFragment}.`,
+            }. Lighting: ${lighting.promptFragment}. Atmosphere: ${atmosphere.promptFragment}. Optics: ${lens.promptFragment}. Color: ${grade.promptFragment}. Surface Finish: ${texture.promptFragment}.`,
       whyItWorks:
-        'Explicit lighting direction and film/lens traits keep shadows, highlights, and color temperature stable from start to finish.',
+        'Explicit lighting direction, weather cues, and film/lens traits keep shadows, particles, and color temperature rock-steady from start to finish.',
     });
 
     if (depth !== 'quick' || state.mode === 'video') {
@@ -301,32 +343,34 @@ export function forgeMediaPrompt(
     // Universal / Flux / Imagen natural prose
     sections.push({
       id: 'subject_scene',
-      label: 'Primary Subject & Setting',
+      label: 'Primary Subject, Setting & World Theme',
       category: 'intent',
-      content: `${subjectText}${settingText ? `, in ${settingText}` : ''}. Framed in ${aspect.promptFragment}.`,
+      content: `${subjectText}${settingText ? `, in ${settingText}` : ''}.${
+        hasTheme ? ` World Theme: ${theme.promptFragment}.` : ''
+      } Framed in ${aspect.promptFragment}.`,
       whyItWorks:
-        'Flux and Imagen excel when given natural, concrete scene descriptions rather than disconnected comma-spam tags.',
+        'Flux and Imagen excel when given natural, concrete scene descriptions paired with clear worldbuilding rather than disconnected comma-spam tags.',
     });
 
     sections.push({
       id: 'visual_direction',
-      label: 'Art Direction & Camera Framing',
+      label: 'Art Direction, Angle & Composition',
       category: 'visual',
       content: `Rendered as ${style.promptFragment}${
         depth === 'exhaustive' && style.exhaustiveFragment ? ` (${style.exhaustiveFragment})` : ''
-      }, captured with ${angle.promptFragment}.`,
+      }, captured with ${angle.promptFragment}, ${composition.promptFragment}.`,
       whyItWorks:
-        'Anchoring both medium and viewpoint immediately establishes composition before lighting and texture details layer in.',
+        'Anchoring medium, camera viewpoint, and compositional geometry immediately locks spatial balance before lighting and texture details layer in.',
     });
 
     if (depth !== 'quick') {
       sections.push({
         id: 'lighting_optics',
-        label: 'Lighting, Lens & Color Science',
+        label: 'Lighting, Atmosphere, Optics & Surface Finish',
         category: 'structure',
-        content: `Lighting: ${lighting.promptFragment}. Lens & Focus: ${lens.promptFragment}. Color Grade: ${grade.promptFragment}.`,
+        content: `Lighting: ${lighting.promptFragment}. Atmosphere: ${atmosphere.promptFragment}. Lens & Focus: ${lens.promptFragment}. Color Grade: ${grade.promptFragment}. Surface Finish: ${texture.promptFragment}.`,
         whyItWorks:
-          'Specific optical cues (focal length, aperture falloff, light direction) are what separate amateur generations from gallery-grade results.',
+          'Specific optical cues (focal length, atmospheric air, light direction, surface grain) are what separate amateur generations from gallery-grade results.',
       });
     }
 
